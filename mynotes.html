@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Notes by Me</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <header class="header">
+    <div class="headerLeft">
+      <div class="brand">Notes by Me</div>
+      <div class="tagline">Write anything. Add subject + topic from the bottom bar.</div>
+    </div>
+
+    <nav class="nav">
+      <a class="navLink" href="index.html">Main</a>
+      <a class="navLink active" href="mynotes.html">Notes by Me</a>
+      <a class="navLink" href="study.html">Study</a>
+      <a class="navLink" href="notes.html">Notes</a>
+    </nav>
+  </header>
+
+  <main class="writerWrap">
+    <textarea id="noteArea" class="writerArea" placeholder="Start writing your notes here..."></textarea>
+  </main>
+
+  <!-- ✅ Bottom bar (ONLY ONE) -->
+  <div class="bottomBar">
+    <div class="bottomLeft">
+      <div class="pill">Subject: <span id="subjectText">Empty</span></div>
+      <div class="pill">Topic: <span id="topicText">Empty</span></div>
+    </div>
+
+    <!-- ✅ Split input bar -->
+    <div class="splitBar" id="splitBar" tabindex="0" title="Enter Subject and Topic">
+      <input id="subjectInline" class="splitInput" placeholder="Subject" />
+      <div class="splitDivider"></div>
+      <input id="topicInline" class="splitInput" placeholder="Topic" />
+    </div>
+
+    <!-- ✅ ONE save button -->
+    <button id="saveBtn" class="btn small" type="button">Save</button>
+
+  <script src="mynotes.js"></script>
+</body>
+</html>

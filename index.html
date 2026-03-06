@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Study Notes - Main</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Header + Nav -->
+  <header class="header">
+    <div class="headerLeft">
+      <div class="brand">Study Notes</div>
+      <div class="tagline">Main page: edit notes, add study material, checklist, and prepare for exams.</div>
+    </div>
+
+    <nav class="nav">
+      <a class="navLink active" href="index.html">Main</a>
+      <a class="navLink" href="study.html">Study</a>
+      <a class="navLink" href="notes.html">Notes</a>
+    </nav>
+  </header>
+
+  <div class="app">
+    <!-- LEFT: Notes list -->
+    <aside class="sidebar">
+      <div class="sidebarTitle">My Notes</div>
+
+      <input id="search" class="search" type="text" placeholder="Search notes..." />
+      <button id="newNoteBtn" class="btn">+ New Note</button>
+
+      <div id="notesList" class="notesList"></div>
+    </aside>
+
+    <!-- CENTER: Editor (real-time) -->
+    <main class="main">
+      <div class="top">
+        <div>
+          <h2 id="noteTitle">Select a note</h2>
+          <div id="noteMeta" class="meta"></div>
+        </div>
+
+        <button id="deleteBtn" class="btn danger">Delete</button>
+      </div>
+
+      <input id="titleInput" class="titleInput" placeholder="Note title..." />
+      <textarea id="bodyInput" class="bodyInput" placeholder="Write your note..."></textarea>
+    </main>
+
+    <!-- RIGHT: Subject + Checklist -->
+    <aside class="right">
+      <div class="panel">
+        <div class="panelTitle">Subject</div>
+        <select id="subjectSelect" class="select"></select>
+        <div class="hint">Pick what you want to study now.</div>
+      </div>
+
+      <div class="panel">
+        <div class="panelTitle">Checklist</div>
+
+        <div class="checkAdd">
+          <input id="checkInput" class="checkInput" placeholder="Add task (ex: Solve 5 Ohm’s Law sums)" />
+          <button id="addCheckBtn" class="btn small">Add</button>
+        </div>
+
+        <div id="checkList" class="checkList"></div>
+      </div>
+    </aside>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

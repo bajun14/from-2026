@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Study Notes - Study</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <header class="header">
+    <div class="headerLeft">
+      <div class="brand">Study</div>
+      <div class="tagline">Add subjects, track progress, plan exams, and store study resources.</div>
+    </div>
+
+    <nav class="nav">
+      <a class="navLink" href="index.html">Main</a>
+      <a class="navLink active" href="study.html">Study</a>
+      <a class="navLink" href="notes.html">Notes</a>
+    </nav>
+  </header>
+
+  <main class="pageWrap">
+    <section class="pageCard">
+      <h2 class="pageTitle">Study Dashboard</h2>
+      <p class="pageSub">Click the <b>+</b> to add / open that section.</p>
+
+      <div class="grid">
+
+        <!-- ✅ SUBJECT FOLDER TILE (ONLY ONE) -->
+        <div class="tile" id="subjectTile">
+          <div class="tileRow">
+            <div class="tileTitle">Subject</div>
+            <button class="iconBtn" id="subjectPlusBtn" type="button" title="Add Subject">+</button>
+          </div>
+          <div class="tileText">Create subjects and open them like folders.</div>
+
+          <!-- Add Subject Panel -->
+          <div class="subjectAddWrap" id="subjectAddWrap" style="display:none;">
+            <div class="subjectAddRow">
+              <input id="subjectNameInput" class="subjectNameInput" placeholder="Type subject name..." />
+
+              <!-- Arrow dropdown -->
+              <select id="subjectPreset" class="subjectPreset" title="Pick from list">
+                <option value="">▼</option>
+                <option>Science</option>
+                <option>Maths</option>
+                <option>English</option>
+                <option>Electronics</option>
+                <option>Microcontroller</option>
+                <option>Power Supply</option>
+                <option>SCADA</option>
+              </select>
+
+              <button class="btn small" id="saveSubjectBtn" type="button">Save</button>
+            </div>
+
+            <div class="miniHint">Tip: choose from ▼ or type your own subject name.</div>
+          </div>
+
+          <!-- Subject folders list -->
+          <div class="subjectList" id="subjectList"></div>
+        </div>
+
+        <!-- OTHER TILES (kept as placeholder alerts) -->
+        <div class="tile">
+          <div class="tileRow">
+            <div class="tileTitle">Notes from Web</div>
+            <button class="iconBtn" data-action="webNotesAdd" type="button" title="Add Web Notes">+</button>
+          </div>
+          <div class="tileText">Save links/resources from the internet (YouTube, PDFs, docs).</div>
+        </div>
+
+        <!doctype html>
+<div class="tile">
+  <div class="tileRow">
+    <div class="tileTitle">Notes by Me</div>
+    <a class="iconBtn" href="mynotes.html" title="Open Notes by Me" style="display:grid;place-items:center;text-decoration:none;">↗</a>
+  </div>
+  <div class="tileText">Create your own notes quickly and organize by subject.</div>
+</div>
+
+  <!-- Bottom bar -->
+  <div class="bottomBar">
+    <div class="bottomLeft">
+      <div class="pill" id="subjectPill">Subject: <span id="subjectText">Empty</span></div>
+      <div class="pill" id="topicPill">Topic: <span id="topicText">Empty</span></div>
+    </div>
+
+    <button id="metaBtn" class="metaBtn" type="button">
+      Subject / Topic is empty — write something
+    </button>
+
+    <div class="saveHint" id="saveHint">Saved</div>
+  </div>
+
+  <!-- small popup -->
+  <div class="modalBackdrop" id="modalBackdrop" style="display:none;">
+    <div class="modalCard">
+      <div class="modalTitle">Add Subject & Topic</div>
+
+      <input id="subjectInput" class="modalInput" placeholder="Subject (ex: Electronics)" />
+      <input id="topicInput" class="modalInput" placeholder="Topic (ex: Ohm’s Law)" />
+
+      <div class="modalRow">
+        <button class="btn" id="cancelMeta" type="button">Cancel</button>
+        <button class="btn" id="saveMeta" type="button">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="mynotes.js"></script>
+</body>
+</html>
+
+        <div class="tile">
+          <div class="tileRow">
+            <div class="tileTitle">Progress Records</div>
+            <button class="iconBtn" data-action="progressAdd" type="button" title="Add Progress Record">+</button>
+          </div>
+          <div class="tileText">Track what you finished: topics, hours, and completion.</div>
+        </div>
+
+        <div class="tile">
+          <div class="tileRow">
+            <div class="tileTitle">Exams</div>
+            <button class="iconBtn" data-action="examsAdd" type="button" title="Add Exam Plan">+</button>
+          </div>
+          <div class="tileText">Add exam dates, syllabus targets, and revision plan.</div>
+        </div>
+
+        <div class="tile">
+          <div class="tileRow">
+            <div class="tileTitle">Checklist</div>
+            <button class="iconBtn" data-action="checklistAdd" type="button" title="Add Checklist Item">+</button>
+          </div>
+          <div class="tileText">Quick tasks: assignments, revision, mock tests, etc.</div>
+        </div>
+
+      </div>
+
+      <div class="noteBox">
+        <b>Note:</b> Subject folder system is working with localStorage.
+      </div>
+    </section>
+  </main>
+
+  <script>
+  const presetSelect = document.getElementById("subjectPreset");
+  const plusBtn = document.getElementById("subjectPlusBtn");
+  const addWrap = document.getElementById("subjectAddWrap");
+  const nameInput = document.getElementById("subjectNameInput");
+  const saveBtn = document.getElementById("saveSubjectBtn");
+  const listEl = document.getElementById("subjectList");
+
+  const API = "http://localhost:3000";
+
+  let state = {
+    openId: null,
+    subjects: []
+  };
+
+  // ---------- server helpers ----------
+  async function refreshSubjectsFromServer() {
+    const r = await fetch(`${API}/api/subjects`);
+    const subjects = await r.json();
+    state.subjects = subjects;
+    renderSubjects();
+  }
+
+  async function addSubject() {
+    const name = nameInput.value.trim();
+    if (!name) return;
+
+    try {
+      const r = await fetch(`${API}/api/subjects`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name })
+      });
+
+      const data = await r.json();
+      if (!r.ok) throw new Error(data.error || "Failed to add subject");
+
+      nameInput.value = "";
+      await refreshSubjectsFromServer();
+    } catch (e) {
+      alert(e.message);
+    }
+  }
+
+  function toggleFolder(id) {
+    state.openId = (state.openId === id) ? null : id;
+    renderSubjects();
+  }
+
+  // ---------- UI events ----------
+  plusBtn.addEventListener("click", () => {
+    addWrap.style.display = (addWrap.style.display === "none") ? "block" : "none";
+    nameInput.focus();
+  });
+
+  presetSelect.addEventListener("change", () => {
+    const v = presetSelect.value.trim();
+    if (v) nameInput.value = v;
+    presetSelect.value = "";
+    nameInput.focus();
+  });
+
+  saveBtn.addEventListener("click", addSubject);
+  nameInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") addSubject();
+  });
+
+  // ---------- render ----------
+  function renderSubjects() {
+    listEl.innerHTML = "";
+
+    if (state.subjects.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "miniHint";
+      empty.textContent = "No subjects yet. Click + to add your first subject.";
+      listEl.appendChild(empty);
+      return;
+    }
+
+    state.subjects.forEach(sub => {
+      const folder = document.createElement("div");
+      folder.className = "folder";
+
+      const head = document.createElement("div");
+      head.className = "folderHead";
+
+      const name = document.createElement("div");
+      name.className = "folderName";
+      name.textContent = sub.name;
+
+      const arrow = document.createElement("button");
+      arrow.className = "folderArrow";
+      arrow.type = "button";
+      arrow.textContent = (state.openId === sub.id) ? "▾" : "▸";
+      arrow.title = "Open / Close";
+
+      arrow.addEventListener("click", (e) => {
+        e.stopPropagation();
+        toggleFolder(sub.id);
+      });
+
+      head.addEventListener("click", () => toggleFolder(sub.id));
+
+      head.appendChild(name);
+      head.appendChild(arrow);
+
+      const body = document.createElement("div");
+      body.className = "folderBody" + (state.openId === sub.id ? " open" : "");
+
+      // ===== Upload box (INSIDE sub loop) =====
+      const box = document.createElement("div");
+      box.className = "materialPlaceholder";
+
+      const text = document.createElement("div");
+      text.className = "materialText";
+      text.textContent = "Upload PDF for this subject:";
+
+      const uploadBtn = document.createElement("button");
+      uploadBtn.className = "iconBtn";
+      uploadBtn.type = "button";
+      uploadBtn.textContent = "+";
+      uploadBtn.title = "Upload PDF";
+
+      const fileInput = document.createElement("input");
+      fileInput.type = "file";
+      fileInput.accept = "application/pdf,.pdf";
+      fileInput.style.display = "none";
+
+      uploadBtn.addEventListener("click", () => fileInput.click());
+
+      fileInput.addEventListener("change", async () => {
+        const file = fileInput.files && fileInput.files[0];
+        if (!file) return;
+
+        try {
+          uploadBtn.disabled = true;
+
+          const form = new FormData();
+          form.append("pdf", file);
+
+          const r = await fetch(`${API}/api/subjects/${sub.id}/upload`, {
+            method: "POST",
+            body: form
+          });
+
+          const data = await r.json();
+          if (!r.ok) throw new Error(data.error || "Upload failed");
+
+          // reload + keep folder open
+          state.openId = sub.id;
+          await refreshSubjectsFromServer();
+        } catch (e) {
+          alert(e.message);
+        } finally {
+          uploadBtn.disabled = false;
+          fileInput.value = "";
+        }
+      });
+
+      box.appendChild(text);
+      box.appendChild(uploadBtn);
+      box.appendChild(fileInput);
+
+      // ===== File list =====
+      const filesWrap = document.createElement("div");
+      filesWrap.style.marginTop = "10px";
+      filesWrap.style.display = "flex";
+      filesWrap.style.flexDirection = "column";
+      filesWrap.style.gap = "8px";
+
+      if (!sub.files || sub.files.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "miniHint";
+        empty.textContent = "No PDFs yet.";
+        filesWrap.appendChild(empty);
+      } else {
+        sub.files.forEach(f => {
+          const row = document.createElement("div");
+          row.className = "fileItem";
+
+          const a = document.createElement("a");
+          a.href = `${API}${f.url}`;
+          a.target = "_blank";
+          a.textContent = f.originalName;
+
+          const del = document.createElement("button");
+          del.className = "xBtn";
+          del.type = "button";
+          del.textContent = "X";
+          del.title = "Delete PDF";
+
+          del.addEventListener("click", async () => {
+            if (!confirm("Delete this PDF?")) return;
+
+            const r = await fetch(`${API}/api/subjects/${sub.id}/files/${f.id}`, {
+              method: "DELETE"
+            });
+
+            const data = await r.json();
+            if (!r.ok) return alert(data.error || "Delete failed");
+
+            state.openId = sub.id;
+            await refreshSubjectsFromServer();
+          });
+
+          row.appendChild(a);
+          row.appendChild(del);
+          filesWrap.appendChild(row);
+        });
+      }
+
+      body.appendChild(box);
+      body.appendChild(filesWrap);
+
+      folder.appendChild(head);
+      folder.appendChild(body);
+      listEl.appendChild(folder);
+    });
+  }
+
+  // start
+  refreshSubjectsFromServer();
+
+  // other tiles placeholder
+  document.querySelectorAll(".iconBtn[data-action]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      alert("This section will be added later ✅");
+    });
+  });
+</script>
+</body>
+</html>
